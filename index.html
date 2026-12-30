@@ -119,11 +119,9 @@
   /* ---------- note ---------- */
   .notes { margin-top: 34px; font-size: 13px; line-height: 1.45; }
   .section-head { font-family: var(--font-mono); font-size: 10px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
-  .notes ul { margin: 0 0 12px; padding-left: 16px; }
+  .notes ul { margin: 0 0 26px; padding-left: 16px; }
   .notes li { margin-bottom: 4px; }
   .notes p { margin: 0; }
-  .notes .rif { margin-top: 10px; }
-  .notes .avv { margin-top: 26px; }
   .notes a { color: var(--fill); text-underline-offset: 2px; }
   #note { font-size: 13px; margin: 12px 0 0; }
 
@@ -224,10 +222,10 @@
   </div>
 
   <section class="notes" id="ipotesi" hidden>
-    <h2 class="section-head">Ipotesi del calcolo</h2>
-    <ul></ul>
-    <p class="rif" id="rif"></p>
-    <h2 class="section-head avv">Avvertenza</h2>
+    <div id="sezioni"></div>
+    <h2 class="section-head">Riferimenti</h2>
+    <ul id="rif"></ul>
+    <h2 class="section-head">Avvertenza</h2>
     <p id="avvertenza"></p>
   </section>
 </div>
@@ -473,11 +471,14 @@ $("form").addEventListener("submit", e => e.preventDefault());
   if (config.errore) { $("error").textContent = config.errore; config = null; return; }
   const v = config.iniziali, it = x => x.toLocaleString("it-IT", { useGrouping: "always", maximumFractionDigits: 4 });
   /* Le ipotesi si modificano in remunerator.py */
-  $("ipotesi").querySelector("ul").replaceChildren(...config.ipotesi.map(x => el("li", "", x)));
+  $("sezioni").replaceChildren(...config.ipotesi.flatMap(([titolo, frasi]) => {
+    const ul = el("ul"); ul.append(...frasi.map(x => el("li", "", x)));
+    return [el("h2", "section-head", titolo), ul];
+  }));
   $("avvertenza").textContent = config.avvertenza;
-  $("rif").replaceChildren("Riferimenti: ", ...config.riferimenti.flatMap(([testo, url], i) => {
+  $("rif").replaceChildren(...config.riferimenti.map(([testo, url]) => {
     const a = el("a", "", testo); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
-    return i ? [" \u00B7 ", a] : [a];
+    const li = el("li"); li.append(a); return li;
   }));
   $("ipotesi").hidden = false;
   $("regione").append(...config.regioni.map(k => el("option", "", k)));

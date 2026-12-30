@@ -170,46 +170,56 @@ def numero(x: float) -> str:
 
 
 def eccezioni_irpef() -> List[str]:
-    """Una frase per ogni anno presente in IRPEF_PER_ANNO, con i suoi scaglioni."""
+    """Gli scaglioni di ogni anno presente in IRPEF_PER_ANNO e, se indicata, la loro fonte."""
     frasi = []
     for anno, tabella in IRPEF_PER_ANNO.items():
         limiti = [f"fino a {numero(da)} €" for da, _ in tabella[1:]] + ["oltre"]
         fasce = [f"{numero(round(100 * al, 4))}% {limite}" for (_, al), limite in zip(tabella, limiti)]
-        fonte = f" ({FONTE_IRPEF[anno]})" if anno in FONTE_IRPEF else ""
-        frasi.append(f"Fa eccezione il {anno}, solo per l'IRPEF{fonte}: {', '.join(fasce)}.")
+        frasi.append(f"Fa eccezione l'IRPEF del {anno}: {', '.join(fasce)}.")
+        if anno in FONTE_IRPEF:
+            frasi.append(f"Fonte degli scaglioni {anno}: {FONTE_IRPEF[anno]}.")
     return frasi
 
 
-# 2. Testo mostrato in fondo alla pagina: una frase per punto, da aggiungere, togliere o riscrivere.
+# 2. Testo mostrato in fondo alla pagina: (titolo, frasi) per ogni sezione, da aggiungere, togliere o riscrivere.
+#    Un punto sta su una riga se non supera i 110 caratteri circa.
 #    Tra graffe ci sono i valori presi dal programma. Cambiare solo le parole non cambia il calcolo.
-IPOTESI: List[str] = [
-    "Dipendente privato a tempo indeterminato e a tempo pieno, primo impiego dopo il 1995.",
-    "Nessun altro reddito nell'anno. Se hai già lavorato nello stesso anno, il conguaglio del primo dicembre sarà "
-    "meno favorevole di quello stimato.",
-    "Nessun familiare a carico, nessun onere detraibile, nessun premio, straordinario o benefit.",
-    "La RAL resta uguale in tutti gli anni.",
-    "Il primo e l'ultimo mese sono pagati in proporzione ai giorni di calendario.",
-    "La tredicesima matura da gennaio a dicembre, la quattordicesima da luglio a giugno. "
-    f"Un mese conta se lavorato per almeno {GIORNI_RATEO} giorni.",
-    f"Le addizionali si trattengono l'anno dopo: {n_rate(MESI_SALDO)} rate per il saldo ({periodo(MESI_SALDO)}), "
-    f"{n_rate(MESI_ACCONTO)} per l'acconto comunale ({periodo(MESI_ACCONTO)}).",
-    f"Per ogni anno valgono le regole {ANNO_REGOLE}, soglie INPS comprese.",
-    *eccezioni_irpef(),
-    f"La detrazione per lavoro dipendente segue l'art. 13 del TUIR: {numero(DETRAZIONE_PIENA)} € fino a 15.000 € di reddito, "
-    f"poi cala fino ad azzerarsi a 50.000 €, con {numero(DETRAZIONE_EXTRA)} € in più tra 25.000 e 35.000 €. "
-    "È in proporzione ai giorni lavorati e dal 2027 resta uguale nel nuovo Testo unico.",
-    "Le agevolazioni per i giovani non sono incluse.",
-    f"Le addizionali regionali sono quelle {ANNO_REGOLE}. "
-    "Non sono incluse le agevolazioni regionali per figli a carico o disabilità.",
-    "Minimo, massimo e media del netto al mese considerano solo i mesi interi, senza tredicesima e quattordicesima.",
-    "Alla fine del rapporto l'ultimo cedolino comprende ratei, conguagli e tutte le addizionali ancora dovute. "
-    "Non sono inclusi ferie e permessi non goduti né l'indennità di preavviso.",
-    "Il TFR resta in azienda o alla Tesoreria INPS. Dal 1° luglio 2026 chi è alla prima assunzione passa in automatico "
-    "a un fondo pensione, se non rinuncia entro 60 giorni: in quel caso la stima del TFR non vale.",
-    "Il fondo TFR si rivaluta ogni anno dell'1,5% più il 75% dell'inflazione, con un'imposta del 17%.",
-    "L'imposta sul TFR è quella trattenuta dall'azienda. L'Agenzia delle Entrate la ricalcola poi con l'aliquota media "
-    "dei cinque anni precedenti: può chiedere la differenza o rimborsarla.",
-    "Le regole del contratto collettivo possono cambiare importi e scadenze.",
+IPOTESI: List[Tuple[str, List[str]]] = [
+    ("Ipotesi del calcolo", [
+        "Dipendente privato a tempo indeterminato e a tempo pieno, primo impiego dopo il 1995.",
+        "Nessun altro reddito nell'anno.",
+        "Se hai già lavorato nello stesso anno, il primo conguaglio sarà meno favorevole della stima.",
+        "Nessun familiare a carico e nessun onere detraibile.",
+        "Le agevolazioni per i giovani non sono incluse.",
+        f"Per ogni anno valgono le regole {ANNO_REGOLE}, soglie INPS comprese.",
+        *eccezioni_irpef(),
+        "Le regole del contratto collettivo possono cambiare importi e scadenze.",
+    ]),
+    ("Stipendio", [
+        "La RAL resta uguale in tutti gli anni, senza premi, straordinari o benefit.",
+        "Il primo e l'ultimo mese sono pagati in proporzione ai giorni di calendario.",
+        "La tredicesima matura da gennaio a dicembre, la quattordicesima da luglio a giugno.",
+        f"Per tredicesima e quattordicesima, un mese conta se lavorato per almeno {GIORNI_RATEO} giorni.",
+        f"Detrazione per lavoro dipendente: {numero(DETRAZIONE_PIENA)} € fino a 15.000 € di reddito, poi cala fino a zero a 50.000 €.",
+        "La detrazione è in proporzione ai giorni lavorati e resta uguale nel nuovo Testo unico dal 2027.",
+        f"Tra 25.000 e 35.000 € di reddito la detrazione aumenta di {numero(DETRAZIONE_EXTRA)} €, qualunque siano i giorni.",
+        "Le addizionali regionali e comunali si trattengono l'anno dopo.",
+        f"Il saldo delle addizionali si paga in {n_rate(MESI_SALDO)} rate, {periodo(MESI_SALDO)}.",
+        f"L'acconto della comunale si paga in {n_rate(MESI_ACCONTO)} rate, {periodo(MESI_ACCONTO)}.",
+        f"Le addizionali regionali sono quelle {ANNO_REGOLE}, senza agevolazioni per figli a carico o disabilità.",
+        "Minimo, massimo e media del netto contano solo i mesi interi, senza tredicesima e quattordicesima.",
+        "Alla fine del rapporto l'ultimo cedolino comprende ratei, conguagli e addizionali ancora dovute.",
+        "Non sono inclusi ferie e permessi non goduti né l'indennità di preavviso.",
+    ]),
+    ("Ipotesi del calcolo TFR", [
+        "Il TFR resta in azienda o alla Tesoreria INPS: se va a un fondo pensione, la stima non vale.",
+        "Dal 1° luglio 2026, alla prima assunzione il TFR passa in automatico a un fondo pensione.",
+        "Per evitarlo bisogna rinunciare entro 60 giorni.",
+        "Il fondo TFR si rivaluta ogni anno dell'1,5% più il 75% dell'inflazione, con un'imposta del 17%.",
+        "L'imposta sul TFR è quella trattenuta dall'azienda.",
+        "L'Agenzia delle Entrate la ricalcola poi con l'aliquota media dei cinque anni precedenti.",
+        "Dopo il ricalcolo può chiedere la differenza o rimborsarla.",
+    ]),
 ]
 AVVERTENZA: str = (
     "Questo è uno strumento di simulazione a uso personale, fornito così com'è e senza alcuna garanzia. "
@@ -1460,8 +1470,16 @@ def cmd_esporta(file: str, vista: str, **dati: Any) -> None:
 
 def cmd_ipotesi() -> None:
     """Stampa le ipotesi del calcolo, l'avvertenza e i riferimenti."""
-    print("\n".join(f"- {frase}" for frase in IPOTESI) + f"\n\n{AVVERTENZA}\n")
-    print("\n".join(f"{testo}: {indirizzo}" for testo, indirizzo in RIFERIMENTI))
+    for titolo, frasi in IPOTESI:
+        print(titolo)
+        for frase in frasi:
+            print(f"- {frase}")
+        print()
+
+    print("Riferimenti")
+    for testo, indirizzo in RIFERIMENTI:
+        print(f"- {testo}: {indirizzo}")
+    print(f"\nAvvertenza\n{AVVERTENZA}")
 
 
 # Un argomento è (nome, parametri di add_argument). I nomi sono quelli di prepara().

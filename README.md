@@ -283,7 +283,7 @@ Italian tax rules change almost every year. The values to review are at the top 
 | `DETRAZIONE_EXTRA` | Extra credit for incomes between €25,000 and €35,000 |
 | `RIVALUTAZIONE_PER_ANNO` | Published TFR revaluation coefficients |
 | `REGIONI` | Regional surtax rates |
-| `IPOTESI` | Assumptions shown at the bottom of the page |
+| `IPOTESI` | Assumptions shown at the bottom of the page, by section |
 | `AVVERTENZA` | Disclaimer shown at the bottom of the page |
 | `RIFERIMENTI` | Links to the legislation, shown below the assumptions |
 
