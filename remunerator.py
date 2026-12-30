@@ -170,55 +170,56 @@ def numero(x: float) -> str:
 
 
 def eccezioni_irpef() -> List[str]:
-    """Gli scaglioni di ogni anno presente in IRPEF_PER_ANNO e, se indicata, la loro fonte."""
+    """Una frase per ogni anno presente in IRPEF_PER_ANNO, con i suoi scaglioni."""
     frasi = []
     for anno, tabella in IRPEF_PER_ANNO.items():
         limiti = [f"fino a {numero(da)} €" for da, _ in tabella[1:]] + ["oltre"]
         fasce = [f"{numero(round(100 * al, 4))}% {limite}" for (_, al), limite in zip(tabella, limiti)]
-        frasi.append(f"Fa eccezione l'IRPEF del {anno}: {', '.join(fasce)}.")
-        if anno in FONTE_IRPEF:
-            frasi.append(f"Fonte degli scaglioni {anno}: {FONTE_IRPEF[anno]}.")
+        fonte = f" ({FONTE_IRPEF[anno]})" if anno in FONTE_IRPEF else ""
+        frasi.append(f"Fa eccezione il {anno}, solo per gli scaglioni dell'IRPEF{fonte}: {', '.join(fasce)}.")
     return frasi
 
 
 # 2. Testo mostrato in fondo alla pagina: (titolo, frasi) per ogni sezione, da aggiungere, togliere o riscrivere.
-#    Un punto sta su una riga se non supera i 110 caratteri circa.
+#    Un punto sta su una riga se non supera i 175 caratteri circa.
 #    Tra graffe ci sono i valori presi dal programma. Cambiare solo le parole non cambia il calcolo.
 IPOTESI: List[Tuple[str, List[str]]] = [
     ("Ipotesi del calcolo", [
-        "Dipendente privato a tempo indeterminato e a tempo pieno, primo impiego dopo il 1995.",
-        "Nessun altro reddito nell'anno.",
-        "Se hai già lavorato nello stesso anno, il primo conguaglio sarà meno favorevole della stima.",
-        "Nessun familiare a carico e nessun onere detraibile.",
-        "Le agevolazioni per i giovani non sono incluse.",
+        "Dipendente privato a tempo indeterminato e a tempo pieno, primo impiego dopo il 1995, "
+        "senza familiari a carico, oneri detraibili, premi, straordinari o benefit.",
+        "Nessun altro reddito nell'anno: se hai già lavorato nello stesso anno, "
+        "il conguaglio del primo dicembre sarà meno favorevole di quello stimato in questo calcolo.",
+        "Il contratto collettivo può cambiare importi e scadenze. Le agevolazioni per i giovani non sono incluse. "
         f"Per ogni anno valgono le regole {ANNO_REGOLE}, soglie INPS comprese.",
         *eccezioni_irpef(),
-        "Le regole del contratto collettivo possono cambiare importi e scadenze.",
     ]),
     ("Stipendio", [
-        "La RAL resta uguale in tutti gli anni, senza premi, straordinari o benefit.",
-        "Il primo e l'ultimo mese sono pagati in proporzione ai giorni di calendario.",
-        "La tredicesima matura da gennaio a dicembre, la quattordicesima da luglio a giugno.",
-        f"Per tredicesima e quattordicesima, un mese conta se lavorato per almeno {GIORNI_RATEO} giorni.",
-        f"Detrazione per lavoro dipendente: {numero(DETRAZIONE_PIENA)} € fino a 15.000 € di reddito, poi cala fino a zero a 50.000 €.",
-        "La detrazione è in proporzione ai giorni lavorati e resta uguale nel nuovo Testo unico dal 2027.",
-        f"Tra 25.000 e 35.000 € di reddito la detrazione aumenta di {numero(DETRAZIONE_EXTRA)} €, qualunque siano i giorni.",
-        "Le addizionali regionali e comunali si trattengono l'anno dopo.",
-        f"Il saldo delle addizionali si paga in {n_rate(MESI_SALDO)} rate, {periodo(MESI_SALDO)}.",
-        f"L'acconto della comunale si paga in {n_rate(MESI_ACCONTO)} rate, {periodo(MESI_ACCONTO)}.",
-        f"Le addizionali regionali sono quelle {ANNO_REGOLE}, senza agevolazioni per figli a carico o disabilità.",
-        "Minimo, massimo e media del netto contano solo i mesi interi, senza tredicesima e quattordicesima.",
-        "Alla fine del rapporto l'ultimo cedolino comprende ratei, conguagli e addizionali ancora dovute.",
-        "Non sono inclusi ferie e permessi non goduti né l'indennità di preavviso.",
+        "La RAL resta uguale in tutti gli anni. Il primo e l'ultimo mese sono pagati in proporzione ai giorni di calendario "
+        "compresi tra l'assunzione e la fine del rapporto.",
+        "La tredicesima matura da gennaio a dicembre, la quattordicesima da luglio a giugno. "
+        f"Per entrambe, un mese conta solo se è stato lavorato per almeno {GIORNI_RATEO} giorni.",
+        f"La detrazione per lavoro dipendente (art. 13 del TUIR) è di {numero(DETRAZIONE_PIENA)} € fino a 15.000 € di reddito, "
+        "poi cala fino a zero a 50.000 €, in proporzione ai giorni lavorati.",
+        f"Tra 25.000 e 35.000 € di reddito la detrazione aumenta di {numero(DETRAZIONE_EXTRA)} €, qualunque siano i giorni lavorati. "
+        "Dal 2027 queste regole restano uguali nel nuovo Testo unico.",
+        f"Le addizionali regionali e comunali si trattengono l'anno dopo: {n_rate(MESI_SALDO)} rate per il saldo "
+        f"({periodo(MESI_SALDO)}) e {n_rate(MESI_ACCONTO)} rate per l'acconto comunale ({periodo(MESI_ACCONTO)}).",
+        f"Le addizionali regionali sono quelle in vigore nel {ANNO_REGOLE}. "
+        "Non sono incluse le agevolazioni previste da alcune regioni per chi ha figli a carico o una disabilità.",
+        "Il minimo, il massimo e la media del netto al mese considerano solo i mesi interi, "
+        "senza contare la tredicesima, la quattordicesima e i mesi lavorati in parte.",
+        "Alla fine del rapporto l'ultimo cedolino comprende ratei, conguagli e addizionali ancora dovute, "
+        "ma non ferie e permessi non goduti né l'indennità di preavviso.",
     ]),
     ("Ipotesi del calcolo TFR", [
-        "Il TFR resta in azienda o alla Tesoreria INPS: se va a un fondo pensione, la stima non vale.",
-        "Dal 1° luglio 2026, alla prima assunzione il TFR passa in automatico a un fondo pensione.",
-        "Per evitarlo bisogna rinunciare entro 60 giorni.",
-        "Il fondo TFR si rivaluta ogni anno dell'1,5% più il 75% dell'inflazione, con un'imposta del 17%.",
-        "L'imposta sul TFR è quella trattenuta dall'azienda.",
-        "L'Agenzia delle Entrate la ricalcola poi con l'aliquota media dei cinque anni precedenti.",
-        "Dopo il ricalcolo può chiedere la differenza o rimborsarla.",
+        "Il TFR resta in azienda o alla Tesoreria INPS fino alla fine del rapporto: "
+        "se invece viene versato a un fondo pensione, la stima del TFR e della sua imposta non vale.",
+        "Dal 1° luglio 2026 chi è alla prima assunzione passa in automatico a un fondo pensione, "
+        "se non rinuncia entro 60 giorni: in quel caso la stima del TFR non vale.",
+        "Il fondo TFR si rivaluta ogni anno dell'1,5% fisso più il 75% dell'inflazione. "
+        "Sulla rivalutazione l'azienda trattiene ogni anno un'imposta sostitutiva del 17%.",
+        "L'imposta sul TFR è quella trattenuta dall'azienda. L'Agenzia delle Entrate la ricalcola "
+        "con l'aliquota media dei cinque anni precedenti: può chiedere o rimborsare la differenza.",
     ]),
 ]
 AVVERTENZA: str = (
