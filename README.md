@@ -292,7 +292,7 @@ Italian tax rules change almost every year. The values to review are at the top 
 
 The *cuneo fiscale* relief and the *trattamento integrativo* are in the function `benefici`.
 
-After a change, run `python assets/calculation.py` to redraw the chart in [From gross to net](#from-gross-to-net). The net salary and the year quoted in that section are written by hand.
+The chart and figures in [From gross to net](#from-gross-to-net) are a fixed example and do not update when the rules change.
 
 > [!NOTE]
 > The current rules are those of **2026**, plus the tax brackets from the budget law approved on 29 December 2026.
