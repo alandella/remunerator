@@ -1,6 +1,5 @@
 @echo off
 rem Avvia l'interfaccia di remunerator. Tieni questo file accanto a index.html e alla cartella remunerator.
-rem Nel Prompt dei comandi, da questa cartella, accetta anche i comandi: remunerator cedolini --ral 40000
 setlocal
 title remunerator
 cd /d "%~dp0"
@@ -12,11 +11,6 @@ if not exist remunerator\cli.py (
 set "PY=python"
 where py >nul 2>nul
 if not errorlevel 1 set "PY=py -3"
-if "%~1"=="" goto apri
-%PY% -m remunerator %*
-exit /b %errorlevel%
-
-:apri
 %PY% -m remunerator apri
 if errorlevel 1 (
   echo.

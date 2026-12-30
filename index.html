@@ -1050,7 +1050,7 @@ async function chiedi(percorso, dati) {
 /* Valori iniziali: dal server locale, se c'è; altrimenti da Pyodide */
 async function collega() {
   if (location.protocol === "file:") {
-    throw new Error("aperta dal disco, la pagina non può leggere i file Python. Usa remunerator.bat, oppure python -m remunerator apri.");
+    throw new Error("aperta dal disco, la pagina non può leggere i file Python. Usa launch.bat, oppure python -m remunerator apri.");
   }
   if (locale) {
     try { return await chiedi("/config"); }

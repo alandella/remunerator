@@ -141,7 +141,7 @@ remunerator tfr --ral 40000 --fine 2030-06-30
 remunerator esporta cedolini.csv
 ```
 
-`remunerator apri` runs a small local server: keep the terminal open while you use the page, and close it when you are done. On Windows, you can also double-click `remunerator.bat`.
+`remunerator apri` runs a small local server: keep the terminal open while you use the page, and close it when you are done. On Windows, you can also double-click `launch.bat`.
 
 > [!WARNING]
 > **Double-clicking `index.html` does not work.** Browsers do not let a page opened from disk read other files, so it cannot load the Python code.
@@ -340,7 +340,7 @@ The full list, in Italian, is at the bottom of the page, or in `remunerator ipot
 ```text
 .
 ├── index.html              interface, also served by GitHub Pages
-├── remunerator.bat         Windows launcher
+├── launch.bat              Windows launcher
 ├── pyproject.toml          installs the `remunerator` command
 ├── assets/                 logo, favicon and chart
 └── remunerator/
