@@ -134,7 +134,7 @@
   .site-footer a:hover { color: var(--fill); }
   .site-footer .dot { color: var(--muted); }
 
-  @media (max-width: 700px) {
+  @media screen and (max-width: 700px) {
     header { grid-template-columns: minmax(0, 1fr); }
     .brand { grid-area: auto; order: -1; flex-flow: row wrap; align-items: center; justify-content: space-between; margin-bottom: 8px; }
     .logo svg { height: 20px; }
@@ -153,7 +153,9 @@
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   @media print {
     body { display: block; background: #fff; } .star { display: none; } .wrap { padding: 0; max-width: none; }
-    .group-head > div:last-child, .group-head .btn:not([aria-pressed=true]), details, .caret { display: none; }
+    .group-head > div:last-child, .group-head .btn:not([aria-pressed=true]), details, .caret, .key > :first-child { display: none; }
+    .key, .row { grid-template-columns: minmax(0, 1fr) 84px 84px 110px 36px 84px; }   /* senza la colonna della freccia */
+    .panel { padding-left: 14px; }
     .slip { break-inside: avoid; }
     .bar, .bar i, .btn { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   }
@@ -365,7 +367,7 @@ async function calcola() {
   if (io !== richiesta) return;                                            // nel frattempo e' partita una richiesta piu' recente
   $("error").textContent = r.errore || "";
   $("out").hidden = !!r.errore;
-  if (r.errore) { for (const k of ["tally", "mesi", "tfrbreve", "regole"]) $(k).textContent = ""; return; }
+  if (r.errore) { $("titolo").textContent = "Retribuzione"; for (const k of ["tally", "mesi", "tfrbreve", "regole"]) $(k).textContent = ""; return; }
   try {
     localStorage.setItem(CHIAVE, JSON.stringify({ iniziali: JSON.stringify(config.iniziali), ...Object.fromEntries(CAMPI.map(k => [k, $(k).value])), fasce }));
   } catch (e) {}
@@ -412,6 +414,7 @@ function disegna() {
     b.onclick = () => { scelto = i; disegna(); $("tabs").children[i].focus(); };
     return b;
   }));
+  $("titolo").textContent = `Retribuzione \u00B7 ${r.file.replace("_", " ")}`;     // l'anno mostrato, oppure "a regime"
   $("tally").replaceChildren(`lordo ${eur(r.lordo)} \u20AC \u00B7 ${n} mensilit\u00E0 \u00B7 `, el("b", "", `netto ${eur(r.netto)} \u20AC`));
   const { min, max, media } = r.mese;
   $("mesi").textContent = `netto al mese: min ${eur(min[1])} \u20AC (${min[0].toLowerCase()}) \u00B7 max ${eur(max[1])} \u20AC (${max[0].toLowerCase()}) \u00B7 media ${eur(media)} \u20AC`;
@@ -459,7 +462,6 @@ function esporta(file, colonne, prima, totale) {
 $("csv").onclick = () => esporta(`cedolini_${anni[scelto].file}.csv`, anni[scelto].cedolini, "Retribuzione lorda", true);
 $("csvtfr").onclick = () => esporta("tfr.csv", tfr.anni, tfr.anni[0].voci[0][0], false);
 
-$("titolo").textContent = `Retribuzione \u00B7 ${new Date().getFullYear()}`;
 $("regione").addEventListener("input", () => { $("comune").value = ""; });   // il comune di prima non vale piu'
 $("form").addEventListener("input", () => { if (config) aggiorna(); });
 $("form").addEventListener("submit", e => e.preventDefault());
