@@ -56,6 +56,27 @@
 
   .fields :disabled { opacity: 0.5; border-bottom-style: dashed; }
   .fields ::placeholder, .fascia ::placeholder { color: var(--muted); opacity: 1; }
+  /* Calendario largo quanto il campo: quello del browser non si può ridimensionare */
+  .campo-data { position: relative; }
+  .campo-data label { display: block; }
+  .campo-data input { padding-right: 28px; }
+  .campo-data input::-webkit-calendar-picker-indicator { display: none; }
+  .cal button { font: inherit; color: inherit; background: none; border: 0; border-radius: var(--radius-sm); padding: 0; height: 30px; cursor: pointer; }
+  .cal button:hover { background: var(--track); }
+  .cal-apri { position: absolute; right: 0; bottom: 1px; width: 28px; height: 30px; display: grid; place-items: center; padding: 0; border: 0; background: var(--card); color: var(--ink); cursor: pointer; }
+  .cal-apri:hover { color: var(--fill); }
+  .cal { position: absolute; z-index: 10; top: 100%; left: 0; right: 0; margin-top: 4px; padding: 10px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md);
+    box-shadow: 0 8px 24px rgb(22 26 38 / 0.14); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .cal-testa { display: grid; grid-template-columns: 30px 30px minmax(0, 1fr) 30px 30px; align-items: center; text-align: center; margin-bottom: 6px; }
+  .cal-testa b { font-weight: 600; }
+  .cal .cal-testa button { font-size: 20px; line-height: 1; }
+  .cal-giorni { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
+  .cal-giorni span { font-family: var(--font-mono); font-size: 10px; line-height: 24px; text-transform: uppercase; color: var(--muted); }
+  .cal .fuori { color: var(--muted); }
+  .cal .oggi { box-shadow: inset 0 0 0 1px var(--muted); }
+  .cal .preso, .cal .preso:hover { background: var(--fill); color: var(--on-ink); }
+  .cal-piede { display: flex; justify-content: space-between; flex-direction: row-reverse; margin-top: 6px; }
+  .cal .cal-piede button { padding: 0 8px; color: var(--fill); }
   .fasce { display: grid; gap: 8px; max-width: 640px; margin-top: 10px; }
   .fascia { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 24px; gap: 14px; align-items: end; }
   .fascia.testa { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
@@ -150,7 +171,7 @@
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   @media print {
-    body { display: block; background: #fff; } .star { display: none; } .wrap { padding: 0; max-width: none; }
+    body { display: block; background: #fff; } .star, .cal, .cal-apri { display: none; } .wrap { padding: 0; max-width: none; }
     .group-head > div:last-child, .group-head .btn:not([aria-pressed=true]), details, .caret, .key > :first-child { display: none; }
     .key, .row { grid-template-columns: minmax(0, 1fr) 84px 84px 110px 36px 84px; }   /* senza la colonna della freccia */
     .panel { padding-left: 14px; }
@@ -178,8 +199,8 @@
       <label>RAL (€ lordi l'anno)<input id="ral" inputmode="decimal" autocomplete="off" ></label>
       <label>Mensilità<select id="mens"><option>13</option><option selected>14</option></select></label>
       <label>Mese della quattordicesima<select id="mese14"><option value="6">Giugno</option><option value="7" selected>Luglio</option></select></label>
-      <label>Data di assunzione<input id="data" type="date"></label>
-      <label>Fine rapporto (facoltativa)<input id="fine" type="date"></label>
+      <div class="campo-data"><label>Data di assunzione<input id="data" type="date" required></label><button class="cal-apri" type="button" aria-label="Apri il calendario" aria-expanded="false"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3.5h12v10.5H2zM2 6.5h12M5 1.5v3M11 1.5v3"/></svg></button></div>
+      <div class="campo-data"><label>Fine rapporto (facoltativa)<input id="fine" type="date"></label><button class="cal-apri" type="button" aria-label="Apri il calendario" aria-expanded="false"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3.5h12v10.5H2zM2 6.5h12M5 1.5v3M11 1.5v3"/></svg></button></div>
       <label>Anni da stimare per il TFR<input id="anni" inputmode="numeric" autocomplete="off"></label>
       <label>Regione di residenza<select id="regione"></select></label>
       <label>Comune di residenza<input id="comune" autocomplete="off"  placeholder="Nome del comune"></label>
@@ -459,6 +480,85 @@ function esporta(file, colonne, prima, totale) {
 }
 $("csv").onclick = () => esporta(`cedolini_${anni[scelto].file}.csv`, anni[scelto].cedolini, "Retribuzione lorda", true);
 $("csvtfr").onclick = () => esporta("tfr.csv", tfr.anni, tfr.anni[0].voci[0][0], false);
+
+/* Calendario dei campi data. Il valore resta quello del campo, che si può anche scrivere a mano. */
+function calendario(input) {
+  const campo = input.closest(".campo-data"), apri = campo.querySelector(".cal-apri"), GIORNO = 864e5;
+  const iso = t => new Date(t).toISOString().slice(0, 10), ms = x => Date.parse(x + "T00:00:00Z");
+  const scrivi = (t, opzioni) => new Date(t).toLocaleDateString("it-IT", { timeZone: "UTC", ...opzioni });
+  const oggi = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
+  let box = null, attivo = 0;                                              // giorno raggiunto con le frecce
+
+  function chiudi(torna) {
+    if (!box) return;
+    box.remove(); box = null; apri.setAttribute("aria-expanded", "false");
+    if (torna) apri.focus();
+  }
+  function scegli(valore) {
+    input.value = valore;
+    chiudi(true);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  function sposta(mesi) {                                                  // il 31 diventa l'ultimo giorno dei mesi più corti
+    const d = new Date(attivo), a = d.getUTCFullYear(), m = d.getUTCMonth() + mesi;
+    attivo = Date.UTC(a, m, Math.min(d.getUTCDate(), new Date(Date.UTC(a, m + 1, 0)).getUTCDate()));
+  }
+  function pulsante(testo, azione, nome, cls) {
+    const b = el("button", cls || "", testo);
+    b.type = "button"; b.onclick = azione;
+    if (nome) b.setAttribute("aria-label", nome);
+    return b;
+  }
+  function disegnaMese(fuoco) {
+    const d = new Date(attivo), mese = d.getUTCMonth(), primo = Date.UTC(d.getUTCFullYear(), mese, 1);
+    const inizio = primo - (new Date(primo).getUTCDay() + 6) % 7 * GIORNO;  // la settimana comincia di lunedì
+    const testa = el("div", "cal-testa"), giorni = el("div", "cal-giorni"), piede = el("div", "cal-piede"), titolo = scrivi(primo, { month: "long", year: "numeric" });
+    const freccia = (segno, mesi, nome) => pulsante(segno, () => {
+      sposta(mesi); disegnaMese(); box.querySelector(`[aria-label="${nome}"]`).focus();
+    }, nome);
+    testa.append(freccia("\u00AB", -12, "Anno precedente"), freccia("\u2039", -1, "Mese precedente"), el("b", "", titolo[0].toUpperCase() + titolo.slice(1)),
+      freccia("\u203A", 1, "Mese successivo"), freccia("\u00BB", 12, "Anno successivo"));
+    giorni.append(...["lun", "mar", "mer", "gio", "ven", "sab", "dom"].map(x => el("span", "", x)));
+    for (let i = 0; i < 42; i++) {
+      const t = inizio + i * GIORNO, g = new Date(t), preso = iso(t) === input.value;
+      const b = pulsante(String(g.getUTCDate()), () => scegli(iso(t)), scrivi(t, { day: "numeric", month: "long", year: "numeric" }),
+        [g.getUTCMonth() !== mese && "fuori", t === oggi() && "oggi", preso && "preso"].filter(Boolean).join(" "));
+      b.tabIndex = t === attivo ? 0 : -1;
+      if (preso) b.setAttribute("aria-current", "date");
+      giorni.append(b);
+    }
+    piede.append(pulsante("Oggi", () => scegli(iso(oggi()))));
+    if (!input.required) piede.append(pulsante("Cancella", () => scegli("")));
+    box.replaceChildren(testa, giorni, piede);
+    if (fuoco) giorni.querySelector('[tabindex="0"]').focus();
+  }
+  function mostra() {
+    if (box) return chiudi(true);
+    attivo = ms(input.value || $("data").value) || oggi();
+    box = el("div", "cal"); box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Scegli la data");
+    campo.append(box); apri.setAttribute("aria-expanded", "true");
+    disegnaMese(true);
+  }
+
+  apri.onclick = mostra;
+  input.addEventListener("click", e => e.preventDefault());                // niente calendario del browser
+  input.addEventListener("keydown", e => {
+    if (e.key === " " || e.key === "F4" || (e.altKey && e.key === "ArrowDown")) { e.preventDefault(); mostra(); }
+  });
+  campo.addEventListener("keydown", e => {
+    if (!box) return;
+    if (e.key === "Escape") { e.preventDefault(); return chiudi(true); }
+    if (!e.target.closest(".cal-giorni")) return;
+    const passo = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key], mesi = { PageUp: -1, PageDown: 1 }[e.key];
+    if (!passo && !mesi) return;
+    e.preventDefault();
+    if (passo) attivo += passo * GIORNO; else sposta(mesi);
+    disegnaMese(true);
+  });
+  document.addEventListener("pointerdown", e => { if (!campo.contains(e.target)) chiudi(); });
+  campo.addEventListener("focusout", e => { if (e.relatedTarget && !campo.contains(e.relatedTarget)) chiudi(); });
+}
+["data", "fine"].forEach(k => calendario($(k)));
 
 $("regione").addEventListener("input", () => { $("comune").value = ""; });   // il comune di prima non vale piu'
 $("form").addEventListener("input", () => { if (config) aggiorna(); });
