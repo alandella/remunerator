@@ -26,15 +26,20 @@
     --page-max: 1105px;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.4; -webkit-font-smoothing: antialiased; }
-  .wrap { max-width: var(--page-max); margin: 0 auto; padding: 32px 20px 80px; }
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.4; -webkit-font-smoothing: antialiased; }
+  .wrap { width: 100%; max-width: var(--page-max); margin: 0 auto; padding: 32px 20px 80px; }
   :focus-visible { outline: 2px solid var(--fill); outline-offset: 2px; }
 
-  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; margin-bottom: 6px; }
+  header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px 20px; margin-bottom: 4px; }
+  .brand { grid-area: 1 / 2 / span 2; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+  .star { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; line-height: 1; color: var(--ink); background: var(--card);
+    border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 5px 8px; text-decoration: none; white-space: nowrap; }
+  .star:hover { border-color: var(--ink); }
+  .star svg { display: block; flex: 0 0 auto; }
   .logo svg { display: block; width: auto; height: 24px; }
   h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.035em; margin: 0; }
   .subhead { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 20px; }
-  .tally { font-size: 20px; font-weight: 400; letter-spacing: -0.02em; margin: 0 0 4px; font-variant-numeric: tabular-nums; }
+  .tally { font-size: 20px; font-weight: 400; letter-spacing: -0.02em; margin: 0; font-variant-numeric: tabular-nums; }
   .tally b { font-weight: 700; }
   .mesi { margin: 0 0 6px; font-variant-numeric: tabular-nums; }
 
@@ -119,13 +124,19 @@
   .notes p { margin: 0; }
   .notes .rif { margin-top: 10px; }
   .notes .avv { margin-top: 26px; }
-  footer.subhead { margin: 34px 0 0; }
-  footer a { color: inherit; }
   .notes a { color: var(--fill); text-underline-offset: 2px; }
   #note { font-size: 13px; margin: 12px 0 0; }
 
+  /* ---------- piè di pagina ---------- */
+  .site-footer { margin-top: auto; background: var(--card); border-top: 1px solid var(--line); font-family: var(--font-mono); font-size: 12px; }
+  .site-footer > div { max-width: 1400px; min-height: 64px; margin: 0 auto; padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; }
+  .site-footer a { color: inherit; font-weight: 600; text-decoration: none; }
+  .site-footer a:hover { color: var(--fill); }
+  .site-footer .dot { color: var(--muted); }
+
   @media (max-width: 700px) {
-    .logo { order: -1; width: 100%; margin-bottom: 8px; }
+    header { grid-template-columns: minmax(0, 1fr); }
+    .brand { grid-area: auto; order: -1; flex-flow: row wrap; align-items: center; justify-content: space-between; margin-bottom: 8px; }
     .logo svg { height: 20px; }
     .fields { grid-template-columns: minmax(0, 1fr); }
     .fields input, .fields select, .fascia input, .calc { font-size: 16px; }
@@ -141,7 +152,7 @@
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   @media print {
-    body { background: #fff; } .wrap { padding: 0; max-width: none; }
+    body { display: block; background: #fff; } .star { display: none; } .wrap { padding: 0; max-width: none; }
     .group-head > div:last-child, .group-head .btn:not([aria-pressed=true]), details, .caret { display: none; }
     .slip { break-inside: avoid; }
     .bar, .bar i, .btn { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
@@ -152,9 +163,12 @@
 <div class="wrap">
   <header>
     <h1 id="titolo">Retribuzione</h1>
-    <span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 944.6 105" width="945" height="105" role="img" aria-label="remunerator"><path fill="#7F93D1" d="M72.7 32.9Q72.7 40 70 45.4Q67.3 50.7 62.8 54.4Q58.2 58.1 52.6 60.3L78.8 102.5H52L30.4 64.3H23.7V102.5H0V2.5H31.5Q51.9 2.5 62.3 10Q72.7 17.4 72.7 32.9ZM48.3 32.9Q48.3 25.7 44 22.4Q39.8 19.1 31.5 19.1H23.7V48.1H32.5Q40.2 48.1 44.2 44.4Q48.3 40.8 48.3 32.9ZM117.5 0Q128.3 0 135.9 3.5Q143.5 7 147.5 12.8Q151.5 18.6 151.5 25.6Q151.5 32 149 36.7Q146.5 41.4 141.9 44.6Q137.3 47.8 131.1 49.6Q138 50.5 143.3 53.3Q148.6 56.1 151.7 61.2Q154.7 66.3 154.7 74.4Q154.7 82.8 150 89.8Q145.4 96.7 136.7 100.8Q128.1 105 116 105Q104.8 105 96 101Q87.1 97.1 80.8 90L93.7 78Q98 83 103.3 85.2Q108.6 87.5 114.5 87.5Q121.9 87.5 126.6 83.7Q131.3 79.9 131.3 72.8Q131.3 67.5 129.3 64.2Q127.3 60.9 123.6 59.4Q119.8 57.9 114.4 57.9H105.3L107.9 42.1H114.4Q118.8 42.1 122.2 40.7Q125.5 39.2 127.5 36.3Q129.4 33.4 129.4 29.1Q129.4 23.4 125.4 20.2Q121.4 17 114.9 17Q108.9 17 104.1 19.3Q99.2 21.6 94.9 25.6L83.3 13.5Q90.1 6.9 98.6 3.4Q107.1 0 117.5 0ZM243.2 2.5 248.8 102.5H228.2L227 59.7Q226.8 53.8 226.9 49.1Q226.9 44.4 227.1 40.2Q227.2 36.1 227.5 31.9Q227.8 27.6 228.2 22.7L217 85.5H199.1L186.9 22.7Q187.4 27.4 187.7 31.6Q188 35.9 188.2 40.1Q188.3 44.4 188.4 49.2Q188.5 54.1 188.3 60.1L187.6 102.5H167.3L172.9 2.5H197.3L208.4 67.2L218.9 2.5ZM331.9 2.5V69Q331.9 79.3 327.7 87.4Q323.6 95.5 315.3 100.3Q307.1 105 294.7 105Q282.2 105 273.9 100.4Q265.7 95.9 261.5 87.8Q257.4 79.7 257.4 69V2.5H281.2V60.2Q281.2 73.7 283.6 80.6Q286.1 87.4 294.7 87.4Q303.2 87.4 305.7 80.6Q308.2 73.7 308.2 60.2V2.5ZM388.3 102.5 362 22.1Q362.5 25.3 363.1 29.9Q363.7 34.5 364.3 40.1Q364.9 45.7 365.2 51.9Q365.6 58.2 365.6 64.8V102.5H345.5V2.5H375L400.5 82.5Q399.7 78 398.9 71.7Q398.1 65.4 397.5 57.6Q396.9 49.8 396.9 40.8V2.5H417V102.5ZM592.1 32.9Q592.1 40 589.5 45.4Q586.8 50.7 582.3 54.4Q577.7 58.1 572.1 60.3L598.3 102.5H571.5L549.9 64.3H543.1V102.5H519.5V2.5H550.9Q571.4 2.5 581.7 10Q592.1 17.4 592.1 32.9ZM567.7 32.9Q567.7 25.7 563.5 22.4Q559.3 19.1 551 19.1H543.1V48.1H551.9Q559.7 48.1 563.7 44.4Q567.7 40.8 567.7 32.9ZM655.4 81H626.1L620.9 102.5H596.1L626.7 2.5H655.4L686 102.5H660.7ZM629.9 63.8H651.5L640.7 19.6ZM739.2 20.6V102.5H715.6V20.6H687.5V2.5H768.5L766 20.6ZM814.1 0Q832 0 841.2 13.8Q850.3 27.6 850.3 52.3Q850.3 77.1 841.2 91Q832 105 814.1 105Q796.1 105 787 91Q778 77.1 778 52.3Q778 27.6 787 13.8Q796.1 0 814.1 0ZM814.1 16.5Q806.5 16.5 803 24.7Q799.4 32.9 799.4 52.3Q799.4 63.6 800.1 70.7Q800.8 77.8 802.5 81.7Q804.1 85.6 807 87Q809.8 88.5 814.1 88.5Q819.3 88.5 822.5 85.1Q825.7 81.6 827.2 73.6Q828.7 65.7 828.7 52.3Q828.7 37.6 827.4 29.9Q826.1 22.2 823 19.3Q819.8 16.5 814.1 16.5ZM825.5 19.7 831.3 32.2 804.6 87.3 798.1 77.1ZM938.5 32.9Q938.5 40 935.8 45.4Q933.1 50.7 928.6 54.4Q924 58.1 918.4 60.3L944.6 102.5H917.8L896.2 64.3H889.5V102.5H865.8V2.5H897.3Q917.7 2.5 928.1 10Q938.5 17.4 938.5 32.9ZM914.1 32.9Q914.1 25.7 909.8 22.4Q905.6 19.1 897.3 19.1H889.5V48.1H898.3Q906 48.1 910 44.4Q914.1 40.8 914.1 32.9Z"/><path fill="#0027A4" d="M483.5 0Q492.2 0 497.7 2.1Q503.2 4.2 508.1 7.4L499.6 21.6Q495.7 18.8 492.5 17.7Q489.2 16.7 484.6 16.7Q477.3 16.7 472.5 21Q467.6 25.4 465.5 35.4H495.3L492.3 47.2H464V57.4H490.1L486.9 69.4H465.1Q466.7 79.2 471.2 83.7Q475.8 88.1 483.8 88.1Q489.8 88.1 494.8 86.2Q499.8 84.3 504 81.5V99.6Q498.7 102.2 493.4 103.6Q488 105 482.2 105Q465.6 105 455.6 95.8Q445.6 86.6 442.4 69.4H429.1L432.2 57.4H441V47.2H429.3L432.3 35.4H442.7Q446.3 18.8 456.9 9.4Q467.5 0 483.5 0Z"/></svg></span>
+    <div class="brand">
+      <span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 944.6 105" width="945" height="105" role="img" aria-label="remunerator"><path fill="#7F93D1" d="M72.7 32.9Q72.7 40 70 45.4Q67.3 50.7 62.8 54.4Q58.2 58.1 52.6 60.3L78.8 102.5H52L30.4 64.3H23.7V102.5H0V2.5H31.5Q51.9 2.5 62.3 10Q72.7 17.4 72.7 32.9ZM48.3 32.9Q48.3 25.7 44 22.4Q39.8 19.1 31.5 19.1H23.7V48.1H32.5Q40.2 48.1 44.2 44.4Q48.3 40.8 48.3 32.9ZM117.5 0Q128.3 0 135.9 3.5Q143.5 7 147.5 12.8Q151.5 18.6 151.5 25.6Q151.5 32 149 36.7Q146.5 41.4 141.9 44.6Q137.3 47.8 131.1 49.6Q138 50.5 143.3 53.3Q148.6 56.1 151.7 61.2Q154.7 66.3 154.7 74.4Q154.7 82.8 150 89.8Q145.4 96.7 136.7 100.8Q128.1 105 116 105Q104.8 105 96 101Q87.1 97.1 80.8 90L93.7 78Q98 83 103.3 85.2Q108.6 87.5 114.5 87.5Q121.9 87.5 126.6 83.7Q131.3 79.9 131.3 72.8Q131.3 67.5 129.3 64.2Q127.3 60.9 123.6 59.4Q119.8 57.9 114.4 57.9H105.3L107.9 42.1H114.4Q118.8 42.1 122.2 40.7Q125.5 39.2 127.5 36.3Q129.4 33.4 129.4 29.1Q129.4 23.4 125.4 20.2Q121.4 17 114.9 17Q108.9 17 104.1 19.3Q99.2 21.6 94.9 25.6L83.3 13.5Q90.1 6.9 98.6 3.4Q107.1 0 117.5 0ZM243.2 2.5 248.8 102.5H228.2L227 59.7Q226.8 53.8 226.9 49.1Q226.9 44.4 227.1 40.2Q227.2 36.1 227.5 31.9Q227.8 27.6 228.2 22.7L217 85.5H199.1L186.9 22.7Q187.4 27.4 187.7 31.6Q188 35.9 188.2 40.1Q188.3 44.4 188.4 49.2Q188.5 54.1 188.3 60.1L187.6 102.5H167.3L172.9 2.5H197.3L208.4 67.2L218.9 2.5ZM331.9 2.5V69Q331.9 79.3 327.7 87.4Q323.6 95.5 315.3 100.3Q307.1 105 294.7 105Q282.2 105 273.9 100.4Q265.7 95.9 261.5 87.8Q257.4 79.7 257.4 69V2.5H281.2V60.2Q281.2 73.7 283.6 80.6Q286.1 87.4 294.7 87.4Q303.2 87.4 305.7 80.6Q308.2 73.7 308.2 60.2V2.5ZM388.3 102.5 362 22.1Q362.5 25.3 363.1 29.9Q363.7 34.5 364.3 40.1Q364.9 45.7 365.2 51.9Q365.6 58.2 365.6 64.8V102.5H345.5V2.5H375L400.5 82.5Q399.7 78 398.9 71.7Q398.1 65.4 397.5 57.6Q396.9 49.8 396.9 40.8V2.5H417V102.5ZM592.1 32.9Q592.1 40 589.5 45.4Q586.8 50.7 582.3 54.4Q577.7 58.1 572.1 60.3L598.3 102.5H571.5L549.9 64.3H543.1V102.5H519.5V2.5H550.9Q571.4 2.5 581.7 10Q592.1 17.4 592.1 32.9ZM567.7 32.9Q567.7 25.7 563.5 22.4Q559.3 19.1 551 19.1H543.1V48.1H551.9Q559.7 48.1 563.7 44.4Q567.7 40.8 567.7 32.9ZM655.4 81H626.1L620.9 102.5H596.1L626.7 2.5H655.4L686 102.5H660.7ZM629.9 63.8H651.5L640.7 19.6ZM739.2 20.6V102.5H715.6V20.6H687.5V2.5H768.5L766 20.6ZM814.1 0Q832 0 841.2 13.8Q850.3 27.6 850.3 52.3Q850.3 77.1 841.2 91Q832 105 814.1 105Q796.1 105 787 91Q778 77.1 778 52.3Q778 27.6 787 13.8Q796.1 0 814.1 0ZM814.1 16.5Q806.5 16.5 803 24.7Q799.4 32.9 799.4 52.3Q799.4 63.6 800.1 70.7Q800.8 77.8 802.5 81.7Q804.1 85.6 807 87Q809.8 88.5 814.1 88.5Q819.3 88.5 822.5 85.1Q825.7 81.6 827.2 73.6Q828.7 65.7 828.7 52.3Q828.7 37.6 827.4 29.9Q826.1 22.2 823 19.3Q819.8 16.5 814.1 16.5ZM825.5 19.7 831.3 32.2 804.6 87.3 798.1 77.1ZM938.5 32.9Q938.5 40 935.8 45.4Q933.1 50.7 928.6 54.4Q924 58.1 918.4 60.3L944.6 102.5H917.8L896.2 64.3H889.5V102.5H865.8V2.5H897.3Q917.7 2.5 928.1 10Q938.5 17.4 938.5 32.9ZM914.1 32.9Q914.1 25.7 909.8 22.4Q905.6 19.1 897.3 19.1H889.5V48.1H898.3Q906 48.1 910 44.4Q914.1 40.8 914.1 32.9Z"/><path fill="#0027A4" d="M483.5 0Q492.2 0 497.7 2.1Q503.2 4.2 508.1 7.4L499.6 21.6Q495.7 18.8 492.5 17.7Q489.2 16.7 484.6 16.7Q477.3 16.7 472.5 21Q467.6 25.4 465.5 35.4H495.3L492.3 47.2H464V57.4H490.1L486.9 69.4H465.1Q466.7 79.2 471.2 83.7Q475.8 88.1 483.8 88.1Q489.8 88.1 494.8 86.2Q499.8 84.3 504 81.5V99.6Q498.7 102.2 493.4 103.6Q488 105 482.2 105Q465.6 105 455.6 95.8Q445.6 86.6 442.4 69.4H429.1L432.2 57.4H441V47.2H429.3L432.3 35.4H442.7Q446.3 18.8 456.9 9.4Q467.5 0 483.5 0Z"/></svg></span>
+      <a class="star" href="https://github.com/alandella/remunerator" target="_blank" rel="noopener"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Star on GitHub</a>
+    </div>
+    <p class="tally" id="tally" aria-live="polite"></p>
   </header>
-  <p class="tally" id="tally" aria-live="polite"></p>
   <p class="mesi" id="mesi"></p>
   <p class="mesi" id="tfrbreve"></p>
   <p class="subhead" id="regole"></p>
@@ -214,8 +228,17 @@
     <h2 class="section-head avv">Avvertenza</h2>
     <p id="avvertenza"></p>
   </section>
-  <footer class="subhead">&copy; 2026 Andrea Landella &middot; Licenza MIT &middot; <a href="https://github.com/alandella/remunerator" target="_blank" rel="noopener noreferrer">Codice su GitHub</a></footer>
 </div>
+
+<footer class="site-footer" lang="en">
+  <div>
+    <span>&copy; 2026 Andrea Giuseppe Landella</span>
+    <span class="dot" aria-hidden="true">&middot;</span>
+    <span>Built with the assistance of Claude Code</span>
+    <span class="dot" aria-hidden="true">&middot;</span>
+    <a href="https://github.com/alandella/remunerator" target="_blank" rel="noopener">repo:alandella/remunerator</a>
+  </div>
+</footer>
 
 <script>
 /* Interfaccia di remunerator.py: raccoglie gli input, chiede il calcolo a Python e mostra il risultato.
