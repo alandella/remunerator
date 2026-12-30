@@ -7,7 +7,7 @@
 ![Country](https://img.shields.io/badge/tax%20system-Italy-lightgrey)
 ![Dependencies](https://img.shields.io/badge/python%20deps-none-important)
 
-A **payslip-by-payslip simulator** of monthly salary (*Cedolino Paga*) and severance pay (*Trattamento di Fine Rapporto, TFR*) for private-sector employees **in Italy**. All the calculations live in one Python file, which runs either in your browser or on your computer.
+A **payslip-by-payslip simulator** of monthly salary (*Cedolino Paga*) and severance pay (*Trattamento di Fine Rapporto, TFR*) for private-sector employees **in Italy**. All the calculations are in one Python package, which runs either in your browser or on your computer. No accounts, no telemetry: the figures you enter stay on your device.
 
 You can use it online at <https://alandella.github.io/remunerator/>
 
@@ -29,12 +29,12 @@ You can use it online at <https://alandella.github.io/remunerator/>
 
 Enter a gross annual salary (*Retribuzione Annua Lorda, RAL*), the number of monthly payments, and a hiring date. The page lists every payslip of the year, and each one expands to show its items: contributions, income tax (*Imposta sul Reddito delle Persone Fisiche, IRPEF*), tax credits, bonuses, local surtaxes and year-end adjustments. A second section shows how the TFR grows, and what would be left of it after tax.
 
-There is one calculation engine, `remunerator.py`, and one interface, `index.html`:
+There is one calculation engine, the `remunerator` package, and one interface, `index.html`:
 
 | Where you open it | What runs the Python code |
 |---|---|
 | Online (GitHub Pages) | [Pyodide](https://pyodide.org), a build of Python that runs inside the browser |
-| On your computer | A small local server built into `remunerator.py` |
+| On your computer | A small local server, started by `remunerator apri` |
 
 Either way the calculation happens on your device, and the figures you enter are not sent anywhere. The last values used are kept in the browser's `localStorage`.
 
@@ -91,15 +91,28 @@ git clone https://github.com/alandella/remunerator.git
 cd remunerator
 ```
 
-### 2. Install as a CLI tool
+### 2. Create a virtual environment (recommended)
+
+```bash
+python -m venv .venv
+
+# macOS / Linux
+source .venv/bin/activate
+
+# Windows (PowerShell)
+.venv\Scripts\Activate.ps1
+```
+
+### 3. Install as a CLI tool
 
 ```bash
 pip install -e .
 ```
 
-The `-e` flag installs in **editable** mode: pip points directly at this folder, so any change to the code or to the tax rules takes effect immediately. After this, `remunerator` is available as a command from anywhere on your system.
+The `-e` flag installs in **editable** mode: pip points directly at the source directory, so any changes you make to the code or to the tax rules are reflected immediately without reinstalling. After this, `remunerator` is available as a command whenever the virtual environment is active.
 
-This step is optional. Without it, write `python remunerator.py` in place of `remunerator`, from this folder.
+> [!TIP]
+> Steps 2 and 3 are optional. Without them, write `python -m remunerator` in place of `remunerator`, from this folder.
 
 ### Uninstall
 
@@ -131,7 +144,7 @@ remunerator esporta cedolini.csv
 `remunerator apri` runs a small local server: keep the terminal open while you use the page, and close it when you are done. On Windows, you can also double-click `remunerator.bat`.
 
 > [!WARNING]
-> **Double-clicking `index.html` does not work.** Browsers do not let a page opened from disk read other files, so it cannot load `remunerator.py`.
+> **Double-clicking `index.html` does not work.** Browsers do not let a page opened from disk read other files, so it cannot load the Python code.
 
 ---
 
@@ -159,38 +172,25 @@ Usa 'remunerator <comando> -h' per le opzioni di un comando.
 Run `remunerator <comando> -h` for the options of a command, with their default values.
 
 > [!NOTE]
-> The commands, their options and their output are in Italian. The default values are at the top of `remunerator.py`, under `INPUT`.
+> The commands, their options and their output are in Italian. The default values are at the top of `remunerator/constants.py`, under `INPUT`.
 
 ---
 
 ## Command reference
 
+### Interface
+
 | Command | Description |
 |---|---|
 | `apri` | Open the interface in the browser |
-| `cedolini` | Show the payslips of a year |
-| `tfr` | Show the TFR at the end of every year |
-| `esporta [file]` | Export the payslips of a year to CSV. Defaults to `cedolini.csv` |
 | `ipotesi` | Show the assumptions, the disclaimer and the references |
-
-> [!WARNING]
-> `esporta` replaces the file if it already exists.
-
-### Contract
-
-For `cedolini`, `tfr` and `esporta`:
-
-| Option | Description |
-|---|---|
-| `--ral <euro>` | Gross annual salary |
-| `--mensilita <13\|14>` | Number of monthly payments |
-| `--assunzione <date>` | Hiring date, as `YYYY-MM-DD` |
-| `--fine <date>` | End of employment, if any |
-| `--irpef <brackets>` | Custom IRPEF brackets, for example `28000:23,55000:33,43` |
 
 ### Payslips
 
-For `cedolini` and `esporta`:
+| Command | Description |
+|---|---|
+| `cedolini` | Show the payslips of a year |
+| `esporta [file]` | Export the payslips of a year to CSV. Defaults to `cedolini.csv` |
 
 | Option | Description |
 |---|---|
@@ -202,14 +202,31 @@ For `cedolini` and `esporta`:
 | `--esenzione <euro>` | Income up to which the municipal surtax is not due |
 | `--fondo <percent>` | Bilateral fund contribution |
 
+> [!WARNING]
+> `esporta` replaces the file if it already exists.
+
 ### Severance pay
 
-For `tfr`:
+| Command | Description |
+|---|---|
+| `tfr` | Show the TFR at the end of every year |
 
 | Option | Description |
 |---|---|
-| `--anni <n>` | Years to estimate, when there is no `--fine` |
+| `--anni <n>` | Years to estimate, hiring year included, when there is no `--fine` |
 | `--inflazione <percent>` | Expected yearly inflation, used to revalue the TFR |
+
+### Contract
+
+These options work with `cedolini`, `esporta` and `tfr`:
+
+| Option | Description |
+|---|---|
+| `--ral <euro>` | Gross annual salary |
+| `--mensilita <13\|14>` | Number of monthly payments |
+| `--assunzione <date>` | Hiring date, as `YYYY-MM-DD` |
+| `--fine <date>` | End of employment, if any |
+| `--irpef <brackets>` | Custom IRPEF brackets, for example `28000:23,55000:33,43` |
 
 ---
 
@@ -265,7 +282,7 @@ simula_tfr(inp)[-1]["netto"]       # net TFR at the end of employment
 
 ## Updating the rules
 
-Italian tax rules change almost every year. The values to review are at the top of `remunerator.py`, and the page picks them up when reloaded:
+Italian tax rules change almost every year. The values to review are in `remunerator/constants.py`, and the page picks them up when reloaded:
 
 | Constant | Content |
 |---|---|
@@ -283,14 +300,19 @@ Italian tax rules change almost every year. The values to review are at the top 
 | `DETRAZIONE_EXTRA` | Extra credit for incomes between €25,000 and €35,000 |
 | `RIVALUTAZIONE_PER_ANNO` | Published TFR revaluation coefficients |
 | `REGIONI` | Regional surtax rates |
-| `IPOTESI` | Assumptions shown at the bottom of the page, by section |
-| `AVVERTENZA` | Disclaimer shown at the bottom of the page |
-| `RIFERIMENTI` | Links to the legislation, shown below the assumptions |
 
 \* *Istituto Nazionale della Previdenza Sociale, INPS*<br>
 \*\* *Testo Unico delle Imposte sui Redditi, TUIR*
 
-The *cuneo fiscale* relief and the *trattamento integrativo* are in the function `benefici`.
+The texts are in `remunerator/assumptions.py`:
+
+| Constant | Content |
+|---|---|
+| `IPOTESI` | Assumptions shown at the bottom of the page, by section |
+| `AVVERTENZA` | Disclaimer shown at the bottom of the page |
+| `RIFERIMENTI` | Links to the legislation, shown below the assumptions |
+
+The *cuneo fiscale* relief and the *trattamento integrativo* are in the function `benefici`, in `remunerator/taxes.py`.
 
 The chart and figures in [From gross to net](#from-gross-to-net) are a fixed example and do not update when the rules change.
 
@@ -316,12 +338,26 @@ The full list, in Italian, is at the bottom of the page, or in `remunerator ipot
 ## Repository structure
 
 ```text
-remunerator/
-├── index.html          interface, also served by GitHub Pages
-├── remunerator.py      calculations, command line and local server
-├── remunerator.bat     Windows launcher
-├── pyproject.toml      installs the `remunerator` command
-└── assets/             logo, favicon, and the chart with its script
+.
+├── index.html              interface, also served by GitHub Pages
+├── remunerator.bat         Windows launcher
+├── pyproject.toml          installs the `remunerator` command
+├── assets/                 logo, favicon and chart
+└── remunerator/
+    ├── __init__.py         functions available from Python
+    ├── __main__.py         runs `python -m remunerator`
+    ├── cli.py              commands and options
+    ├── commands.py         one function per command
+    ├── constants.py        initial values, tax rules and calculation choices
+    ├── assumptions.py      assumptions, disclaimer and references
+    ├── models.py           shape of the data passed between functions
+    ├── inputs.py           input checks
+    ├── taxes.py            income tax, tax credits, bonuses and regional surtax
+    ├── payslips.py         payslips of a year
+    ├── severance.py        TFR
+    ├── formatting.py       numbers in Italian format
+    ├── web.py              answers for `index.html`, local and online
+    └── server.py           small local server
 ```
 
 ---
@@ -339,7 +375,13 @@ remunerator/
 
 ## Dependencies
 
-No Python packages. The online version loads [Pyodide](https://github.com/pyodide/pyodide) (MPL-2.0) from the jsDelivr CDN. The logo is drawn from the outlines of [Fira Code](https://github.com/tonsky/FiraCode) (SIL Open Font License).
+There are no Python packages to install. The project uses:
+
+| Component | Purpose |
+|---|---|
+| Python standard library | Calculations, command line and local server |
+| [Pyodide](https://github.com/pyodide/pyodide) (MPL-2.0) | Runs Python in the online version, loaded from the jsDelivr CDN |
+| [Fira Code](https://github.com/tonsky/FiraCode) (SIL Open Font License) | Outlines used to draw the logo |
 
 ---
 

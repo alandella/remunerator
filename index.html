@@ -806,7 +806,7 @@
     <div class="list" id="tfr"></div>
   </div>
 
-  <!-- I testi di questa sezione sono in remunerator.py -->
+  <!-- I testi di questa sezione sono in remunerator/assumptions.py -->
   <section class="notes" id="ipotesi" hidden>
     <div id="sezioni"></div>
 
@@ -830,7 +830,7 @@
 </footer>
 
 <script>
-/* Interfaccia di remunerator.py: raccoglie gli input, chiede il calcolo a Python
+/* Interfaccia di remunerator: raccoglie gli input, chiede il calcolo a Python
    e mostra il risultato. Qui non ci sono regole fiscali. */
 
 const $ = id => document.getElementById(id);
@@ -998,29 +998,40 @@ $("ripristina").onclick = () => {
 
 
 /* ---------- collegamento a Python ---------- */
-/* In locale risponde il server di remunerator.py. Online lo stesso file viene
-   eseguito qui nel browser da Pyodide. */
+/* In locale risponde il server di "remunerator apri". Online gli stessi file
+   vengono eseguiti qui nel browser da Pyodide. */
 
 const PYODIDE = "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/";
 const locale = ["127.0.0.1", "localhost"].includes(location.hostname);
-let python = null;                                                         // rispondi() di remunerator.py, se gira nel browser
+let python = null;                                                         // rispondi() di web.py, se gira nel browser
+
+/* Scarica un file di remunerator/ e, seguendo le righe "from .altro import",
+   quelli che gli servono. Restituisce { nome: testo }. */
+async function scarica(modulo, file = {}) {
+  file[modulo] = "";                                                       // già in arrivo: non si chiede due volte
+  const r = await fetch(`remunerator/${modulo}.py`, { cache: "no-cache" });
+  if (!r.ok) throw new Error(`remunerator/${modulo}.py: ${r.status}`);
+  file[modulo] = await r.text();
+
+  const altri = [...file[modulo].matchAll(/^from \.(\w+) import/gm)].map(m => m[1]);
+  await Promise.all(altri.filter(m => !(m in file)).map(m => scarica(m, file)));
+  return file;
+}
 
 async function avviaPython() {
   $("regole").textContent = "Avvio di Python nel browser: la prima volta scarica circa 6 MB";
 
-  const [{ loadPyodide }, sorgente] = await Promise.all([
+  const [{ loadPyodide }, file] = await Promise.all([
     import(PYODIDE + "pyodide.mjs").catch(() => {
       throw new Error("non riesco a scaricare Pyodide. Controlla la connessione e ricarica la pagina.");
     }),
-    fetch("remunerator.py", { cache: "no-cache" }).then(r => {
-      if (!r.ok) throw new Error("remunerator.py: " + r.status);
-      return r.text();
-    }),
+    scarica("web"),
   ]);
 
   const py = await loadPyodide({ indexURL: PYODIDE });
-  py.FS.writeFile("remunerator.py", sorgente);
-  python = py.runPython('import runpy; runpy.run_path("remunerator.py")["rispondi"]');
+  py.FS.mkdir("remunerator");
+  for (const [modulo, testo] of Object.entries(file)) py.FS.writeFile(`remunerator/${modulo}.py`, testo);
+  python = py.runPython("from remunerator.web import rispondi; rispondi");
   $("regole").textContent = "";
 }
 
@@ -1039,7 +1050,7 @@ async function chiedi(percorso, dati) {
 /* Valori iniziali: dal server locale, se c'è; altrimenti da Pyodide */
 async function collega() {
   if (location.protocol === "file:") {
-    throw new Error("aperta dal disco, la pagina non può leggere remunerator.py. Usa remunerator.bat, oppure python remunerator.py apri.");
+    throw new Error("aperta dal disco, la pagina non può leggere i file Python. Usa remunerator.bat, oppure python -m remunerator apri.");
   }
   if (locale) {
     try { return await chiedi("/config"); }
@@ -1052,7 +1063,7 @@ async function collega() {
 
 /* ---------- calcolo ---------- */
 
-/* Input nella forma di prepara() in remunerator.py; un campo non valido diventa
+/* Input nella forma di prepara() in inputs.py; un campo non valido diventa
    null e Python lo segnala */
 function leggi() {
   const n = v => { const x = numero(v); return Number.isNaN(x) ? null : x; };
@@ -1090,7 +1101,7 @@ async function calcola() {
   try {
     r = await chiedi("/calcola", leggi());
   } catch (e) {
-    r = { errore: python ? `Errore nel calcolo: ${e.message}` : "Python non risponde: riavvia remunerator.py e ricarica la pagina." };
+    r = { errore: python ? `Errore nel calcolo: ${e.message}` : "Python non risponde: riavvia remunerator e ricarica la pagina." };
   }
   if (io !== richiesta) return;                                            // nel frattempo è partita una richiesta più recente
 
@@ -1452,7 +1463,7 @@ $("regione").addEventListener("input", () => { $("comune").value = ""; });   // 
 $("form").addEventListener("input", () => { if (config) aggiorna(); });
 $("form").addEventListener("submit", e => e.preventDefault());
 
-/* Ipotesi, avvertenza e riferimenti si modificano in remunerator.py */
+/* Ipotesi, avvertenza e riferimenti si modificano in remunerator/assumptions.py */
 function disegnaIpotesi() {
   $("sezioni").replaceChildren(...config.ipotesi.flatMap(([titolo, frasi]) => {
     const ul = el("ul");
@@ -1499,7 +1510,7 @@ function riempiCampi() {
   fasce = v.irpef ? v.irpef.map(([a, al]) => ({ a: testo(a), al: testo(al) })) : VUOTE();
   leggeVista = config.legge;
 
-  /* I valori usati l'ultima volta, a meno che gli INPUT in remunerator.py siano cambiati */
+  /* I valori usati l'ultima volta, a meno che gli INPUT in constants.py siano cambiati */
   try {
     const s = JSON.parse(localStorage.getItem(CHIAVE));
     if (s && s.iniziali === JSON.stringify(v)) {

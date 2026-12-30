@@ -1,3 +1,11 @@
+# Python
 __pycache__/
-*.csv
 *.egg-info/
+build/
+dist/
+
+# Virtual environments
+.venv/
+
+# Exports
+*.csv

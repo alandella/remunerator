@@ -15,7 +15,7 @@ authors = [{name = "Andrea Giuseppe Landella"}]
 Homepage = "https://github.com/alandella/remunerator"
 
 [project.scripts]
-remunerator = "remunerator:main"
+remunerator = "remunerator.cli:main"
 
-[tool.setuptools]
-py-modules = ["remunerator"]
+[tool.setuptools.packages.find]
+include = ["remunerator*"]
