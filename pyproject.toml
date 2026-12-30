@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "remunerator"
+version = "0.1.0"
+description = "Payslip and severance simulator for Italy"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+authors = [{name = "Andrea Giuseppe Landella"}]
+
+[project.urls]
+Homepage = "https://github.com/alandella/remunerator"
+
+[project.scripts]
+remunerator = "remunerator:main"
+
+[tool.setuptools]
+py-modules = ["remunerator"]
