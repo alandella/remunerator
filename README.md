@@ -295,7 +295,7 @@ The *cuneo fiscale* relief and the *trattamento integrativo* are in the function
 After a change, run `python assets/calculation.py` to redraw the chart in [From gross to net](#from-gross-to-net). The net salary and the year quoted in that section are written by hand.
 
 > [!NOTE]
-> The current rules are those of **2026**, plus the 2027 IRPEF brackets from the budget law approved on 29 December 2026.
+> The current rules are those of **2026**, plus the tax brackets from the budget law approved on 29 December 2026.
 
 ---
 
