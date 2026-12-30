@@ -48,7 +48,7 @@ This is a full year at a gross salary of €40,000, paid in 14 payments to an em
 <div align="center">
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="./assets/calculation-dark.svg">
-<img src="./assets/calculation.svg" alt="Waterfall chart: from a gross salary of 40,000 euros, minus social security, income tax and surtaxes, plus tax credits, to a net salary of 27,902 euros" width="860">
+<img src="./assets/calculation-light.svg" alt="Waterfall chart: from a gross salary of 40,000 euros, minus social security, income tax and surtaxes, plus tax credits, to a net salary of 27,902 euros" width="860">
 </picture>
 </div>
 
